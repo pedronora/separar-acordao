@@ -2,6 +2,14 @@ import sanitizeHtml from 'sanitize-html';
 
 import { config } from './config';
 import { escaparHtml, type TarefaEmail } from './email';
+import {
+  FONTE_EMAIL,
+  LARGURA_EMAIL,
+  PALETA_EMAIL,
+  estiloCabecalhoTabela,
+  estiloCelulaTabela,
+  molduraEmail,
+} from './emailTema';
 
 export interface ResumoComunicacaoItem {
   etiqueta: string;
@@ -121,18 +129,19 @@ export function montarAssuntoComunicacao(
 export function montarTabelaResumoComunicacao(
   resumo: ResumoComunicacaoItem[]
 ): string {
-  const celula = 'padding: 10px; border: 1px solid #dddddd;';
-  const cabecalho =
-    'padding: 10px; border: 1px solid #dddddd; ' +
-    'background-color: #f2f2f2; color: black; text-align: left;';
-  const cabecalhoNumero = `${cabecalho} text-align: right;`;
-  const celulaNumero = `${celula} text-align: right;`;
+  const celula = estiloCelulaTabela('left');
+  const celulaNumero = estiloCelulaTabela('right');
+  const cabecalho = estiloCabecalhoTabela('left');
+  const cabecalhoNumero = estiloCabecalhoTabela('right');
 
   const linhas = resumo
     .map((item, indice) => {
-      const fundo = indice % 2 === 0 ? '#f9f9f9' : 'transparent';
+      const fundo =
+        indice % 2 === 0
+          ? PALETA_EMAIL.linhaAlternada
+          : PALETA_EMAIL.superficie;
       return `
-                <tr style="color: black; background-color: ${fundo};">
+                <tr style="background-color: ${fundo};">
                     <td style="${celula}">${escaparHtml(
                       item.etiqueta || 'Sem órgão'
                     )}</td>
@@ -143,7 +152,7 @@ export function montarTabelaResumoComunicacao(
     .join('\n');
 
   return `
-        <table style="width: 100%; max-width: 600px; border-collapse: collapse; margin: 0 auto;">
+        <table width="100%" style="width: 100%; max-width: ${LARGURA_EMAIL}px; margin: 0 auto; border-collapse: collapse; font-family: ${FONTE_EMAIL};">
             <thead>
                 <tr>
                     <th style="${cabecalho}">Órgão</th>
@@ -238,14 +247,16 @@ export function montarHtmlComunicacao(opts: {
   const lista = listarEtiquetas(opts.resumo);
   const complemento = lista ? ` (${escaparHtml(lista)})` : '';
 
-  return `
-    <div style="font-family: Arial, sans-serif; color: #1f2933; max-width: 600px; margin: 0 auto; line-height: 1.5;">
-        <p>${saudacao}, Dr. ${escaparHtml(nome)}:</p>
-        <p>Os acórdãos da última sessão${complemento} estão prontos para assinatura:</p>
+  const conteudo = `
+    <div style="font-family: ${FONTE_EMAIL}; color: ${PALETA_EMAIL.texto}; font-size: 14px; line-height: 1.6;">
+        <p style="margin: 0 0 12px; color: ${PALETA_EMAIL.primariaEscura}; font-size: 15px; font-weight: 600;">${saudacao}, Dr. ${escaparHtml(nome)}:</p>
+        <p style="margin: 0 0 16px;">Os acórdãos da última sessão${complemento} estão prontos para assinatura:</p>
 ${tabela}
-        <p>Att,<br/>${escaparHtml(remetente)}</p>
+        <p style="margin: 16px 0 0; color: ${PALETA_EMAIL.textoSuave};">Att,<br/>${escaparHtml(remetente)}</p>
     </div>
     `;
+
+  return molduraEmail(conteudo);
 }
 
 export interface CampoComunicacaoValidado {
@@ -262,6 +273,9 @@ const ESTILOS_PERMITIDOS: sanitizeHtml.IOptions['allowedStyles'] = {
     'background-color': [/^.*$/],
     border: [/^.*$/],
     'border-collapse': [/^.*$/],
+    'border-left': [/^.*$/],
+    'border-radius': [/^.*$/],
+    'border-top': [/^.*$/],
     color: [/^.*$/],
     'font-family': [/^.*$/],
     'font-size': [/^.*$/],

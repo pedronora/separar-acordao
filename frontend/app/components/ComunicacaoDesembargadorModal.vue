@@ -293,6 +293,11 @@ async function enviar() {
   font-size: 0.9rem;
 }
 
+.corpo-email {
+  background: var(--cor-fundo);
+  padding: 0.75rem;
+}
+
 .corpo-editavel {
   min-height: 12rem;
 }
