@@ -488,6 +488,20 @@ describe('sanitizarCorpoComunicacao', () => {
     expect(resultado.valor).toContain('Boa tarde');
   });
 
+  it('usa a paleta e preserva o texto após sanitizar', () => {
+    const html = montarHtmlComunicacao(opcoesHtml);
+    const resultado = sanitizarCorpoComunicacao(html);
+
+    expect(resultado.erro).toBeNull();
+    expect(resultado.valor).toContain('#0e5a6b');
+    expect(resultado.valor).toContain('#edf3f4');
+    expect(resultado.valor).toContain('border-top');
+    expect(resultado.valor).toContain('border-radius');
+    expect(resultado.valor).toContain('Boa tarde, Dr. Helio:');
+    expect(resultado.valor).toContain('Os acórdãos da última sessão');
+    expect(resultado.valor).toContain('Att,<br />');
+  });
+
   it('remove scripts, eventos e links perigosos', () => {
     const resultado = sanitizarCorpoComunicacao(
       '<p onclick="alert(1)">Oi</p>' +

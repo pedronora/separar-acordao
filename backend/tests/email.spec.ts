@@ -49,24 +49,18 @@ describe('montarTabela', () => {
     expect(html).toContain('PROCESSO');
     expect(html).toContain('PAUTA');
     expect(html).toContain('AP 0000001-11.2026');
-    expect(html).toContain(
-      'Pauta 13:05 (Sala com 98)'
-    );
+    expect(html).toContain('Pauta 13:05 (Sala com 98)');
   });
 });
 
 describe('montarHtml', () => {
   it('inclui responsável e tabela única por etiqueta', () => {
-    const tabelas = new Map([
-      ['Etiqueta A', tarefas],
-    ]);
+    const tabelas = new Map([['Etiqueta A', tarefas]]);
     const html = montarHtml('ANA', tabelas);
     expect(html).toContain('ANA');
     expect(html).toContain('Etiqueta A');
     expect(html).toContain('AP 0000001-11.2026');
-    expect(html).toContain(
-      'Pauta 13:05 (Sala com 98)'
-    );
+    expect(html).toContain('Pauta 13:05 (Sala com 98)');
   });
 
   it('renderiza múltiplas tabelas por etiqueta', () => {
@@ -79,6 +73,16 @@ describe('montarHtml', () => {
     expect(html).toContain('Acórdãos 2ª Turma');
     expect(html).toContain('AP 0000001-11.2026');
     expect(html).toContain('AP 0000002-22.2026');
+  });
+
+  it('usa a paleta e a moldura do sistema', () => {
+    const tabelas = new Map([['Etiqueta A', tarefas]]);
+    const html = montarHtml('ANA', tabelas);
+    expect(html).toContain('#f4f7f8');
+    expect(html).toContain('#0e5a6b');
+    expect(html).toContain('#dce4e7');
+    expect(html).toContain('#fafcfc');
+    expect(html).toContain('Responsável:');
   });
 
   it('escapa conteúdo do CSV no HTML', () => {
@@ -109,11 +113,8 @@ describe('montarLinhas', () => {
 
   it('aplica zebra nas linhas', () => {
     const linhas = montarLinhas(tarefas);
-    const primeira = linhas.slice(
-      0,
-      linhas.indexOf('</tr>')
-    );
-    expect(primeira).toContain('#f9f9f9');
+    const primeira = linhas.slice(0, linhas.indexOf('</tr>'));
+    expect(primeira).toContain('#fafcfc');
   });
 });
 

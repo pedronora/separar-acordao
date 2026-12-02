@@ -2,6 +2,14 @@ import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
 
 import { config } from './config';
+import {
+  FONTE_EMAIL,
+  LARGURA_EMAIL,
+  PALETA_EMAIL,
+  estiloCabecalhoTabela,
+  estiloCelulaTabela,
+  molduraEmail,
+} from './emailTema';
 
 export interface TarefaEmail {
   autos: string;
@@ -21,12 +29,15 @@ export function escaparHtml(texto: string): string {
 export function montarLinhas(tarefas: TarefaEmail[]): string {
   return tarefas
     .map((tarefa, indice) => {
-      const fundo = indice % 2 === 0 ? '#f9f9f9' : 'transparent';
-      const celula =
-        'padding: 10px; text-align: center; border: 1px solid #dddddd;';
+      const fundo =
+        indice % 2 === 0
+          ? PALETA_EMAIL.linhaAlternada
+          : PALETA_EMAIL.superficie;
+      const celula = estiloCelulaTabela('center');
+      const numero = estiloCelulaTabela('center', PALETA_EMAIL.textoSuave);
       return `
-            <tr style="color: black; background-color: ${fundo};">
-                <td style="${celula}">${indice + 1}</td>
+            <tr style="background-color: ${fundo};">
+                <td style="${numero}">${indice + 1}</td>
                 <td style="${celula}">${escaparHtml(tarefa.autos)}</td>
                 <td style="${celula}">${escaparHtml(tarefa.pauta)}</td>
             </tr>`;
@@ -50,13 +61,10 @@ export function agruparTarefas(
   return mapa;
 }
 
-export function montarTabela(
-  tarefas: TarefaEmail[]
-): string {
-  const cabecalho =
-    'padding: 10px; text-align: center; border: 1px solid #dddddd; background-color: #f2f2f2; color: black;';
+export function montarTabela(tarefas: TarefaEmail[]): string {
+  const cabecalho = estiloCabecalhoTabela('center');
   return `
-        <table style="width: 100%; max-width: 600px; border-collapse: collapse; margin: 0 auto;">
+        <table width="100%" style="width: 100%; max-width: ${LARGURA_EMAIL}px; margin: 0 auto 14px; border-collapse: collapse; font-family: ${FONTE_EMAIL};">
             <thead>
                 <tr>
                     <th style="${cabecalho}">n.</th>
@@ -77,7 +85,12 @@ export function montarHtml(
 ): string {
   const partes: string[] = [];
   const estiloEtiqueta =
-    'margin: 8px auto; max-width: 600px; font-weight: 600; font-size: 0.95em;';
+    'margin: 0 0 10px; padding: 8px 12px; ' +
+    `background-color: ${PALETA_EMAIL.primariaSuave}; ` +
+    `border-left: 3px solid ${PALETA_EMAIL.primaria}; ` +
+    'border-radius: 4px; ' +
+    `color: ${PALETA_EMAIL.primariaEscura}; ` +
+    'font-size: 13px; font-weight: 600;';
 
   for (const [etiqueta, tarefas] of tabelas) {
     if (etiqueta) {
@@ -88,12 +101,14 @@ export function montarHtml(
     partes.push(montarTabela(tarefas));
   }
 
-  return `
-    <div style="text-align: center;">
-        <div style="display: inline-block; text-align: left; width: 100%; max-width: 600px; margin-bottom: 5px;">Responsável: <strong>${escaparHtml(responsavel)}</strong></div>
+  const conteudo = `
+    <div style="font-family: ${FONTE_EMAIL}; color: ${PALETA_EMAIL.texto}; font-size: 14px; line-height: 1.6;">
+        <p style="margin: 0 0 16px; color: ${PALETA_EMAIL.textoSuave}; font-size: 13px;">Responsável: <strong style="color: ${PALETA_EMAIL.texto}; font-size: 15px;">${escaparHtml(responsavel)}</strong></p>
 ${partes.join('\n')}
     </div>
     `;
+
+  return molduraEmail(conteudo);
 }
 
 export function montarAssunto(
